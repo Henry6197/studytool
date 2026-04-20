@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>Wolfenstein 3D Demo</title>
+		<style>
+			:root {
+				color-scheme: dark;
+				--bg: #140f0c;
+				--panel: #211712;
+				--panel-border: #5b3a26;
+				--text: #f2dfc2;
+				--muted: #c3ac8a;
+				--accent: #d87c2f;
+				--accent-strong: #f2a53d;
+			}
+
+			* {
+				box-sizing: border-box;
+			}
+
+			body {
+				margin: 0;
+				min-height: 100vh;
+				font-family: Georgia, "Times New Roman", serif;
+				color: var(--text);
+				background:
+					radial-gradient(circle at top, rgba(216, 124, 47, 0.2), transparent 30%),
+					linear-gradient(180deg, #24160f 0%, var(--bg) 45%, #090807 100%);
+			}
+
+			main {
+				width: min(1100px, calc(100vw - 32px));
+				margin: 0 auto;
+				padding: 32px 0 40px;
+			}
+
+			.hero {
+				margin-bottom: 20px;
+			}
+
+			.eyebrow {
+				display: inline-block;
+				margin-bottom: 12px;
+				padding: 6px 10px;
+				border: 1px solid rgba(242, 223, 194, 0.18);
+				border-radius: 999px;
+				color: var(--muted);
+				font-size: 12px;
+				letter-spacing: 0.18em;
+				text-transform: uppercase;
+			}
+
+			h1 {
+				margin: 0;
+				font-size: clamp(40px, 6vw, 72px);
+				line-height: 0.95;
+				text-transform: uppercase;
+			}
+
+			.subtitle {
+				margin: 14px 0 0;
+				max-width: 720px;
+				color: var(--muted);
+				font-size: 18px;
+				line-height: 1.6;
+			}
+
+			.frame {
+				padding: 18px;
+				border: 1px solid var(--panel-border);
+				border-radius: 20px;
+				background: linear-gradient(180deg, rgba(33, 23, 18, 0.95), rgba(20, 15, 12, 0.98));
+				box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+			}
+
+			#player {
+				width: 100%;
+				min-height: 420px;
+			}
+
+			#player > .dosbox-container {
+				width: 100%;
+				height: min(70vw, 620px);
+			}
+
+			#player > .dosbox-container > .dosbox-overlay {
+				background: url("https://js-dos.com/cdn/Wolf.png") center / cover;
+			}
+
+			.controls {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				justify-content: space-between;
+				gap: 12px;
+				margin-top: 18px;
+			}
+
+			button {
+				border: 0;
+				border-radius: 999px;
+				padding: 12px 18px;
+				background: linear-gradient(180deg, var(--accent-strong), var(--accent));
+				color: #170f0c;
+				font: inherit;
+				font-weight: 700;
+				cursor: pointer;
+			}
+
+			button:disabled {
+				cursor: not-allowed;
+				opacity: 0.45;
+			}
+
+			.status {
+				margin: 0;
+				color: var(--muted);
+				font-size: 15px;
+			}
+
+			.notes {
+				margin-top: 14px;
+				color: var(--muted);
+				font-size: 14px;
+				line-height: 1.6;
+			}
+
+			@media (max-width: 700px) {
+				main {
+					width: min(100vw - 20px, 1100px);
+					padding-top: 20px;
+				}
+
+				.frame {
+					padding: 12px;
+					border-radius: 16px;
+				}
+
+				#player {
+					min-height: 260px;
+				}
+
+				#player > .dosbox-container {
+					height: 58vw;
+					min-height: 240px;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<main>
+			<section class="hero">
+				<span class="eyebrow">Playable Browser Demo</span>
+				<h1>Wolfenstein 3D</h1>
+				<p class="subtitle">A clean standalone launcher page for the public Wolfenstein 3D demo archive, using js-dos directly.</p>
+			</section>
+
+			<section class="frame">
+				<div id="player"></div>
+				<div class="controls">
+					<button id="fullscreen-button" type="button">Fullscreen</button>
+					<p id="status" class="status">Loading emulator…</p>
+				</div>
+				<p class="notes">Use a local web server such as <a href="http://127.0.0.1:8080" style="color: var(--accent-strong);">http://127.0.0.1:8080</a>. The game needs a moment to unpack before it starts.</p>
+			</section>
+		</main>
+
+		<script src="https://js-dos.com/cdn/js-dos-api.js"></script>
+		<script>
+			const archiveUrl = "https://js-dos.com/cdn/upload/Wolf-Deva.zip";
+			const executablePath = "./WOLF3D/Wolf3d.exe";
+			const statusNode = document.getElementById("status");
+			const fullscreenButton = document.getElementById("fullscreen-button");
+			let player = null;
+
+			fullscreenButton.disabled = true;
+
+			fullscreenButton.addEventListener("click", () => {
+				if (player) {
+					player.requestFullScreen();
+				}
+			});
+
+			player = new Dosbox({
+				id: "player",
+				onload(instance) {
+					statusNode.textContent = "Mounting demo archive…";
+					fullscreenButton.disabled = false;
+					instance.run(archiveUrl, executablePath);
+				},
+				onrun(instance, app) {
+					statusNode.textContent = "Running " + app + ".";
+				}
+			});
+
+			window.addEventListener("error", () => {
+				statusNode.textContent = "The emulator failed to start. Reload the page and make sure you are opening it over http://localhost, not file://.";
+				fullscreenButton.disabled = true;
+			});
+		</script>
+	</body>
+</html>
